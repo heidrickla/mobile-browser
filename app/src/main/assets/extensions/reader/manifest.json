@@ -1,0 +1,41 @@
+{
+  "manifest_version": 2,
+  "name": "Reader Extractor",
+  "version": "1.0",
+  "description": "Probes pages for article content and extracts it for native reader mode.",
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "reader@mobilebrowser.lewis.dev"
+    }
+  },
+
+  "_permissions_note": [
+    "geckoViewAddons routes runtime.connectNative through GeckoView's",
+    "MessageDelegate instead of the desktop native-manifest lookup, which",
+    "does not exist on Android. Without it ExtensionParent.openNative falls",
+    "through to NativeApp and fails with 'Native manifests are not supported",
+    "on android'. nativeMessagingFromContent additionally lets content",
+    "scripts open a port; without it they are rejected outright."
+  ],
+
+  "permissions": [
+    "nativeMessaging",
+    "geckoViewAddons",
+    "nativeMessagingFromContent"
+  ],
+
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["vendor/Readability.js", "content.js"],
+      "run_at": "document_end",
+      "all_frames": false
+    }
+  ]
+}
