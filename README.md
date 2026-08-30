@@ -5,9 +5,13 @@ and what gets rendered on your device.** Per-site JavaScript policy, a reader
 mode with a five-stage extraction chain, tracker and ad blocking, and
 click-tracking parameter stripping.
 
-**Status:** working and verified on-device. Builds clean, runs, renders Google
-News, follows story links out to publishers, and extracts articles via Mozilla
-Readability into a clean reader document.
+**Status:** working and verified on a Galaxy S24 Ultra. Renders Google News,
+follows story links out to publishers, extracts articles via Mozilla Readability
+into a clean reader document, blocks and counts trackers, strips click-tracking
+parameters, and installs uBlock Origin.
+
+Operating context — devices, credentials, conventions and open work — is in
+[CLAUDE.md](CLAUDE.md).
 
 ---
 
