@@ -2,8 +2,10 @@ package dev.lewis.mobilebrowser.engine
 
 import android.util.Log
 import org.mozilla.geckoview.ContentBlocking
+import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.WebExtension
+import org.mozilla.geckoview.WebExtensionController
 
 private const val TAG = "AdBlocking"
 
@@ -83,6 +85,39 @@ object AdBlocking {
         onResult: (success: Boolean, message: String) -> Unit,
     ) {
         val controller = runtime.webExtensionController
+
+        // GeckoView asks the embedder to approve the install and its permission
+        // set. With no PromptDelegate the install aborts on
+        // "No listener for GeckoView:WebExtension:InstallPrompt" — the download
+        // and manifest parse both succeed first, so it looks like a silent
+        // no-op rather than a refusal.
+        //
+        // Granting is safe *here* only because the sole caller is the user
+        // tapping "Add uBlock Origin", and the URL below is a hardcoded AMO
+        // permalink. Adding an arbitrary-URL install path means showing the
+        // requested permissions and letting the user decide, not widening this.
+        controller.promptDelegate = object : WebExtensionController.PromptDelegate {
+            override fun onInstallPromptRequest(
+                extension: WebExtension,
+                permissions: Array<out String>,
+                origins: Array<out String>,
+                dataCollectionPermissions: Array<out String>,
+            ): GeckoResult<WebExtension.PermissionPromptResponse> {
+                Log.i(
+                    TAG,
+                    "install prompt: ${extension.id} " +
+                        "permissions=${permissions.joinToString()} " +
+                        "origins=${origins.size}",
+                )
+                return GeckoResult.fromValue(
+                    WebExtension.PermissionPromptResponse(
+                        /* isPermissionsGranted = */ true,
+                        /* isPrivateModeGranted = */ false,
+                        /* isTechnicalAndInteractionDataGranted = */ false,
+                    ),
+                )
+            }
+        }
         controller.list().accept({ installed ->
             if (installed?.any { it.id == UBLOCK_ID } == true) {
                 onResult(true, "uBlock Origin already installed")

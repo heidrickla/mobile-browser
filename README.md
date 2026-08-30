@@ -200,9 +200,8 @@ and removes the fixed consent interstitial, leaving the article readable and
 scrollable. Note that this *hides* the banner rather than accepting it — no
 consent is transmitted, which is the privacy-preserving outcome.
 
-Layer 2 (uBlock Origin) is implemented but **not yet exercised** — the install
-button in the site sheet has never been tapped in a test run, because it
-downloads and installs third-party software and that is the user's call.
+Layer 2 (uBlock Origin) installs and persists; the sheet reports
+"uBlock Origin already installed" on a second tap, from `controller.list()`.
 
 ⚠️ When testing param stripping over adb, quote the URL for the *device* shell
 (`adb shell "am start ... -d 'https://…&…'"`). An unquoted `&` is a device-shell
@@ -213,7 +212,7 @@ exactly like the stripper eating parameters it should have kept.
 
 ## GeckoView notes
 
-Five things cost real debugging time. They are not in the obvious places.
+Six things cost real debugging time. They are not in the obvious places.
 
 **1. Never create a `GeckoRuntime` in `Application.onCreate`.** GeckoView's
 content child processes (`:tab*`, `:gpu*`) run your Application class too, so
@@ -248,7 +247,14 @@ full of hex colours, and the first `#` terminates the URI as a fragment — the
 document silently truncates mid-stylesheet and renders blank with no error. Use
 the `data(byte[], …)` overload, which base64-encodes.
 
-**5. Implement `onNewSession` and `TARGET_WINDOW_NEW`.** Without them every
+**5. Installing an extension needs a `WebExtensionController.PromptDelegate`.**
+GeckoView asks the embedder to approve the permission set. With no delegate the
+install aborts on *"No listener for GeckoView:WebExtension:InstallPrompt"* —
+after the download and manifest parse have already succeeded, so it reads as a
+silent no-op rather than a refusal. `AdBlocking.installUblockOrigin` registers
+one and logs what is being granted.
+
+**6. Implement `onNewSession` and `TARGET_WINDOW_NEW`.** Without them every
 `target="_blank"` link and every `window.open()` is silently denied. That kills
 Google News story cards and Google's sign-in popup, with nothing in the log.
 
@@ -268,8 +274,10 @@ of them, or running one runtime per JS mode.
 a full browser engine. ABI splits avoid a ~600 MB universal build; release builds
 with R8 are considerably smaller.
 
-**No `PromptDelegate` yet.** Alerts, `<select>` dropdowns, and HTTP auth prompts
-are currently dismissed silently. This is the next real gap.
+**No `GeckoSession.PromptDelegate` yet.** Alerts, `<select>` dropdowns and HTTP
+auth prompts are dismissed silently. This is separate from the
+`WebExtensionController.PromptDelegate` above, which is implemented. It is the
+next real gap.
 
 ---
 
