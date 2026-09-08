@@ -298,6 +298,8 @@ depends on.
 
 ## License note
 
+This project's own code and documentation are MIT ([LICENSE](LICENSE)).
+
 Mozilla's Readability is Apache-2.0 and is fetched, not committed. uBlock Origin
 is GPL-3.0 and is installed from AMO at runtime rather than bundled — neither is
 redistributed by this project.
