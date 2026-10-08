@@ -73,6 +73,7 @@ program entirely that October. Techniques built on it stopped working then.
 - Android SDK with **platform 37.1** and build-tools 37 (`compileSdkMinor = 1`;
   GeckoView 154 requires 37.1 exactly, not 37.0)
 - A device or emulator on API 26+ (GeckoView's own floor)
+- AGP 9.3.2, Kotlin 2.4.10, Gradle 9.7.1. AGP 9 has built-in Kotlin; the standalone `org.jetbrains.kotlin.android` plugin is rejected.
 
 ```bash
 sdkmanager "platforms;android-37.1" "build-tools;37.0.0"
@@ -117,6 +118,8 @@ ABI splits are on, so task names carry the ABI:
 
 Use `installX86_64Debug` for an emulator, `installArmeabi-v7aDebug` for 32-bit
 ARM. `./gradlew tasks --all | grep install` lists them.
+
+When another browser is the device's default, a bare VIEW intent opens there; start this one explicitly with `-n dev.lewis.mobilebrowser/.MainActivity`.
 
 ---
 
@@ -190,7 +193,7 @@ can check.
 Layers 1 and 3 are confirmed on-device, not just wired up:
 
 ```
-# layer 1 — ETP, loading cnn.com (cat 2 = AD, 128 = FINGERPRINTING)
+# layer 1 — ETP, loading cnn.com (cat 2 = AD, 4 = ANALYTIC, 8 = SOCIAL, 64 = CRYPTOMINING, 128 = FINGERPRINTING)
 blocked #1 cat=2   https://cdn.optimizely.com
 blocked #2 cat=128 https://m.stripe.network
 
@@ -273,6 +276,10 @@ of them, or running one runtime per JS mode.
 
 **GeckoView wants memory.** A 2 GB emulator SIGKILLs the app during startup.
 4 GB is fine.
+
+**An emulator with an HTTP proxy configured and nothing listening fails every
+load** while DNS and ping still work, which looks like a broken app.
+`adb shell settings put global http_proxy :0` clears it.
 
 **The APK is large** — 204 MB arm64, 167 MB armv7, 223 MB x86_64 debug. That is
 a full browser engine. ABI splits avoid a ~600 MB universal build; release builds
