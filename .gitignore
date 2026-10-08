@@ -16,3 +16,7 @@ app/src/main/assets/extensions/reader/vendor/
 # Build transcript written by the iteration loop
 build.log
 local.properties
+
+# Agent and local files stay out of the repository.
+AGENTS.md
+build-*.log
