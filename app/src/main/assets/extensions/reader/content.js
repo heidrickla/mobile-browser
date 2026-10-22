@@ -71,48 +71,107 @@
     };
   }
 
+  // The reader document keeps only these HTML elements and attributes. An
+  // element outside both tag lists is unwrapped: its text stays, the tag goes.
+  const HTML_NS = "http://www.w3.org/1999/xhtml";
+  const KEPT_TAGS = new Set([
+    "a", "abbr", "article", "aside", "b", "bdi", "bdo", "blockquote", "br",
+    "caption", "cite", "code", "col", "colgroup", "dd", "del", "details", "dfn",
+    "div", "dl", "dt", "em", "figcaption", "figure", "footer", "h1", "h2", "h3",
+    "h4", "h5", "h6", "header", "hr", "i", "img", "ins", "kbd", "li", "main",
+    "mark", "ol", "p", "pre", "q", "rp", "rt", "ruby", "s", "samp", "section",
+    "small", "span", "strong", "sub", "summary", "sup", "table", "tbody", "td",
+    "tfoot", "th", "thead", "time", "tr", "u", "ul", "var", "wbr",
+  ]);
+  // Removed with everything inside them.
+  const DROPPED_TAGS = new Set([
+    "applet", "audio", "base", "button", "canvas", "dialog", "embed", "form",
+    "frame", "frameset", "head", "iframe", "input", "link", "map", "meta",
+    "noembed", "noframes", "noscript", "object", "option", "param",
+    "portal", "script", "select", "source", "style", "template", "textarea",
+    "title", "track", "video",
+  ]);
+  const KEPT_ATTRS = new Set(["title", "lang", "dir"]);
+  const TAG_ATTRS = {
+    a: ["href"],
+    img: ["src", "alt", "width", "height"],
+    td: ["colspan", "rowspan"],
+    th: ["colspan", "rowspan", "scope"],
+    col: ["span"],
+    colgroup: ["span"],
+    ol: ["start", "reversed", "type"],
+    li: ["value"],
+    time: ["datetime"],
+  };
+  // URL attributes and the schemes each may carry once resolved against the page.
+  const URL_ATTRS = {
+    a: { href: ["http:", "https:", "mailto:"] },
+    img: { src: ["http:", "https:"] },
+  };
+
   /**
-   * Strips anything executable or remote-loading before the HTML crosses into
-   * the reader document. Reader mode must not re-run the page's scripts — that
-   * would defeat the entire point of the JS policy.
+   * The URL resolved against the page when its scheme is one of `schemes`,
+   * else null. The URL parser drops tabs and newlines and lowercases the
+   * scheme, so `java\tscript:` is read as the browser reads it.
+   */
+  function safeUrl(raw, schemes) {
+    try {
+      const url = new URL(raw, document.baseURI);
+      return schemes.includes(url.protocol) ? url.href : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function scrub(parent) {
+    for (const node of Array.from(parent.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE) continue;
+      if (node.nodeType !== Node.ELEMENT_NODE) {
+        node.remove();
+        continue;
+      }
+      const tag = node.localName;
+      // SVG and MathML (xlink:href, animate) go whole, as do the tags above
+      if (node.namespaceURI !== HTML_NS || DROPPED_TAGS.has(tag)) {
+        node.remove();
+        continue;
+      }
+      scrub(node);
+      if (!KEPT_TAGS.has(tag)) {
+        node.replaceWith(...Array.from(node.childNodes));
+        continue;
+      }
+      for (const attr of Array.from(node.attributes)) {
+        const name = attr.name.toLowerCase();
+        if (!KEPT_ATTRS.has(name) && !(TAG_ATTRS[tag] || []).includes(name)) {
+          node.removeAttribute(attr.name);
+          continue;
+        }
+        const schemes = URL_ATTRS[tag] && URL_ATTRS[tag][name];
+        if (!schemes) continue;
+        const url = safeUrl(attr.value, schemes);
+        if (url) {
+          node.setAttribute(attr.name, url);
+        } else {
+          node.removeAttribute(attr.name);
+        }
+      }
+    }
+  }
+
+  /**
+   * Keeps the article's text structure and nothing executable or
+   * self-navigating before the HTML crosses into the reader document: an
+   * allowlist of elements and attributes, links and images resolved against
+   * the page and kept only on http(s) (and mailto for links). Reader mode must
+   * not re-run the page's scripts — that would defeat the entire point of the
+   * JS policy.
    */
   function sanitize(html) {
     const doc = document.implementation.createHTMLDocument("");
     const root = doc.createElement("div");
     root.innerHTML = html;
-
-    root
-      .querySelectorAll(
-        "script, style, iframe, object, embed, form, input, button, noscript, link, svg use"
-      )
-      .forEach((el) => el.remove());
-
-    root.querySelectorAll("*").forEach((el) => {
-      for (const attr of Array.from(el.attributes)) {
-        const name = attr.name.toLowerCase();
-        const value = attr.value || "";
-        const isUnsafeUrl =
-          (name === "href" || name === "src") &&
-          /^\s*(javascript|data|vbscript):/i.test(value);
-        if (name.startsWith("on") || isUnsafeUrl) {
-          el.removeAttribute(attr.name);
-        }
-      }
-    });
-
-    // Resolve relative media against the page so images survive the move into
-    // an in-memory document with no base URL.
-    root.querySelectorAll("img[src], a[href]").forEach((el) => {
-      const attr = el.tagName === "IMG" ? "src" : "href";
-      const raw = el.getAttribute(attr);
-      if (!raw) return;
-      try {
-        el.setAttribute(attr, new URL(raw, document.baseURI).href);
-      } catch (_) {
-        el.removeAttribute(attr);
-      }
-    });
-
+    scrub(root);
     return root.innerHTML;
   }
 
