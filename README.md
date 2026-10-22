@@ -168,10 +168,15 @@ relays both directions. See the GeckoView notes below.
 3. **Mozilla Readability.**
 4. **Text-density heuristic** — paragraph volume minus link density.
 
-Everything extracted passes through a sanitiser that strips scripts, iframes,
-event handlers and `javascript:` URLs, and absolutises image and link URLs.
-Reader documents load as base64 `data:` documents, so they carry no origin and no
-network access — reader mode cannot re-run the page's JavaScript.
+Everything extracted passes through an allowlist sanitiser: text-structure
+elements (paragraphs, headings, lists, tables, figures, links, images) and a few
+attributes stay, scripts, frames, forms, media, `meta`, `base`, SVG and MathML go
+with their content, and any other element is unwrapped to its text. Link and image
+URLs are resolved against the page and kept only on `http`/`https` (and `mailto`
+for links). Reader documents load as base64 `data:` documents with a
+Content-Security-Policy of `default-src 'none'` plus images and inline style, so
+they carry no origin and run no script — reader mode cannot re-run the page's
+JavaScript.
 
 ### Blocking layers
 
@@ -272,7 +277,10 @@ Google News story cards and Google's sign-in popup, with nothing in the log.
 origin's policy in `onLoadRequest` and flips the runtime flag before the load
 commits. This is correct for one session and is why the app is deliberately
 single-session. Adding tabs means accepting that the last navigation wins for all
-of them, or running one runtime per JS mode.
+of them, or running one runtime per JS mode. The policy is the top-level page's:
+its frames run under it whatever their own origin's setting, and a navigation
+that raises no `onLoadRequest` (a same-document history change) keeps the setting
+in force.
 
 **GeckoView wants memory.** A 2 GB emulator SIGKILLs the app during startup.
 4 GB is fine.
