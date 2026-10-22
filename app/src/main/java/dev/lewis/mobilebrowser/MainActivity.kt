@@ -40,8 +40,14 @@ class MainActivity : ComponentActivity() {
         urlFromIntent(intent)?.let(viewModel::navigate)
     }
 
+    /**
+     * The activity is exported, so an explicit intent from any app arrives
+     * here whatever the manifest filter says: only http and https are opened.
+     */
     private fun urlFromIntent(intent: Intent?): String? {
         if (intent?.action != Intent.ACTION_VIEW) return null
+        val scheme = intent.data?.scheme?.lowercase() ?: return null
+        if (scheme != "http" && scheme != "https") return null
         return intent.dataString?.takeIf { it.isNotBlank() }
     }
 }
