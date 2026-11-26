@@ -11,7 +11,7 @@ into a clean reader document, blocks and counts trackers, strips click-tracking
 parameters, and installs uBlock Origin.
 
 Operating context — devices, credentials, conventions and open work — is in
-`AGENTS.md`, which is git-ignored and kept only in the local checkout.
+`AGENTS.md` in the forge repository; the published copy leaves it out.
 
 ---
 

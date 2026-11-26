@@ -18,6 +18,5 @@ build.log
 local.properties
 
 # Agent and local files stay out of the repository.
-AGENTS.md
 build-*.log
 settings.local.json
