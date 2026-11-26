@@ -11,7 +11,7 @@ into a clean reader document, blocks and counts trackers, strips click-tracking
 parameters, and installs uBlock Origin.
 
 Operating context — devices, credentials, conventions and open work — is in
-[CLAUDE.md](CLAUDE.md).
+`AGENTS.md`, which is git-ignored and kept only in the local checkout.
 
 ---
 
