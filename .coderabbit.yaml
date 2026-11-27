@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Merges with the central configuration in heidrickla/coderabbit: entries here come
+# first, and central rules whose path or name is not repeated here still apply.
+inheritance: true
+
+reviews:
+  path_instructions:
+    - path: "**/*.kt"
+      instructions: >-
+        Android app on GeckoView. Flag disk or network I/O on the main thread,
+        coroutines launched in GlobalScope or without a lifecycle scope, leaked
+        Activity or Context references, and GeckoSession settings or permission
+        grants that let a page run JavaScript or reach storage the per-site
+        policy denies. Content blocking and parameter stripping must fail closed.
+    - path: "**/*.gradle.kts"
+      instructions: >-
+        Flag dependency versions that are unpinned or dynamic, and release
+        builds without minification or with debuggable true.
+  tools:
+    detekt:
+      enabled: true
