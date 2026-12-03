@@ -17,6 +17,11 @@ app/src/main/assets/extensions/reader/vendor/
 build.log
 local.properties
 
-# Agent and local files stay out of the repository.
 build-*.log
 settings.local.json
+
+# Agent files stay local; their engineering rules are in docs/development.md.
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+.cursorrules

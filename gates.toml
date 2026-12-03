@@ -1,0 +1,9 @@
+# Gates for land. The Android build needs the SDK and a JDK, which the landing host lacks.
+
+[[gate]]
+name = "shell"
+command = ["sh", "-c", "for f in tools/*.sh gradlew; do sh -n \"$f\" || exit 1; done"]
+
+[[gate]]
+name = "publication"
+command = ["sh", "-c", "! git ls-files | grep -E '(^|/)(AGENTS|CLAUDE|CONTRIBUTING)\\.md$|(^|/)\\.cursorrules$|(^|/)local\\.properties$|\\.log$'"]
