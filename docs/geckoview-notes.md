@@ -64,6 +64,4 @@ in force.
 load** while DNS and ping still work, which looks like a broken app.
 `adb shell settings put global http_proxy :0` clears it.
 
-**The APK is large** — 204 MB arm64, 167 MB armv7, 223 MB x86_64 debug. That is
-a full browser engine. ABI splits avoid a ~600 MB universal build; release builds
-with R8 are considerably smaller.
+**The APK is large.** It carries a full browser engine; ABI splits avoid a universal build holding every architecture.

@@ -45,12 +45,13 @@ sdkmanager "platforms;android-37.1" "build-tools;37.0.0"
 | Per-site JavaScript policy | Allow, Block, or Allow with cleanup, stored per origin and kept across restarts |
 | Allow with cleanup | Runs scripts, then reverts scroll locks and removes fixed-position interstitials such as consent walls; it hides the banner and sends no consent |
 | Reader mode | Five-stage extraction chain, rendered as a script-free document |
+| Blocking level | Standard (ad, analytics, cryptomining and fingerprinting hosts), Strict (adds social trackers and blocks third-party cookies) or Off, set in the site sheet |
 | Enhanced Tracking Protection | Gecko's built-in blocking on the Disconnect lists; network-level, so it works with JavaScript disabled |
 | uBlock Origin | Optional, installed on demand from AMO as a signed XPI |
 | Parameter stripping | Removes `utm_*`, `fbclid`, `gclid`, `mod` and similar click-tracking parameters before the load |
 | Block counter | The site sheet shows "Tracking and ads — N blocked here" |
 | New windows | `target="_blank"` links and `window.open()` open normally |
-| Sign-in | Sessions persist, so a Google sign-in sticks; use Standard blocking, because Strict blocks the cookie handoff between `accounts.google.com` and `news.google.com` |
+| Sign-in | Sessions persist, so a Google sign-in sticks; use Standard blocking, because Strict blocks third-party cookies and the handoff between `accounts.google.com` and `news.google.com` |
 
 ## What it does and does not do
 
