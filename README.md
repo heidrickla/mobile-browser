@@ -119,7 +119,7 @@ Extracted HTML passes an allowlist sanitiser. Text-structure elements (paragraph
 
 | Document | Contents |
 |---|---|
-| [docs/development.md](docs/development.md) | Scope, toolchain, build, emulator, verification, contributing |
+| [docs/development.md](docs/development.md) | Contribution guide: scope, toolchain, build, emulator, verification, commit rules |
 | [docs/geckoview-notes.md](docs/geckoview-notes.md) | GeckoView behaviours that cost debugging time |
 
 ## Troubleshooting
